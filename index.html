@@ -2731,7 +2731,7 @@ let grp = 0;
 function openPick() {
   const L = layouts();
   if (L.length === 1) return start(L[0]);
-  const G = [['세로 4컷', L.filter(tall)], ['2×2', L.filter(l => !tall(l))]].filter(g => g[1].length); if (!G[grp]) grp = 0;
+  const G = [['4×1', L.filter(tall)], ['2×2', L.filter(l => !tall(l))]].filter(g => g[1].length); if (!G[grp]) grp = 0;
   $('tabs').style.display = G.length > 1 ? '' : 'none'; $('tabs').innerHTML = G.map(g => `<button>${g[0]}</button>`).join(''); press($('tabs'), grp);
   [...$('tabs').children].forEach((b, i) => b.onclick = () => { grp = i; openPick(); });
   $('lays').textContent = ''; $('lays').scrollTop = 0; $('lays').style.setProperty('--n', Math.min(6, Math.max(3, G[grp][1].length)));
