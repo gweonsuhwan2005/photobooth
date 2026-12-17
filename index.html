@@ -68,12 +68,11 @@ canvas{display:block}
 <style>
 #pick{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,2vh,28px)}
 #pick .top{flex-wrap:wrap}#tabs button{min-height:52px;padding:0 28px;font-size:18px}
-#lays{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:14px;align-content:center;overflow-y:auto;margin:0 -6px;padding:6px;--mh:min(64dvh,calc(100dvh - 270px))}
-#lays button{background:var(--soft);border-radius:22px;padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;transition:background .2s,transform .12s}
+#lays{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:14px;align-content:center;overflow-y:auto;margin:0 -6px;padding:6px;--mh:min(70dvh,calc(100dvh - 220px))}
+#lays button{background:var(--soft);border-radius:22px;padding:16px;display:grid;place-items:center;transition:background .2s,transform .12s}
 #lays button:active{transform:scale(.98);background:#e6e6e5}
 #lays canvas{max-width:100%;max-height:var(--mh);box-shadow:0 1px 2px #0002,0 10px 26px #0000001f}
-#lays b{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.25}
-@media (orientation:portrait){#lays{grid-template-columns:repeat(3,minmax(0,1fr));--mh:31dvh}}
+@media (orientation:portrait){#lays{grid-template-columns:repeat(3,minmax(0,1fr));--mh:34dvh}}
 </style>
 <section class="s" id="pick">
   <div class="top"><h2>어떤 프레임으로 찍을까요?</h2><div class="seg" id="tabs" role="group" aria-label="프레임 모양"></div><button class="txt" data-home>처음으로</button></div>
@@ -2736,8 +2735,8 @@ function openPick() {
   [...$('tabs').children].forEach((b, i) => b.onclick = () => { grp = i; openPick(); });
   $('lays').textContent = ''; $('lays').scrollTop = 0; $('lays').style.setProperty('--n', Math.min(6, Math.max(3, G[grp][1].length)));
   for (const l of G[grp][1]) {
-    const b = document.createElement('button'), cv = mk(1, 1), n = document.createElement('b');
-    render(cv, l, SAMPLES, '#ffffff', 1000 / l.h > .38 ? .375 : 1000 / l.h); n.textContent = l.name; b.append(cv, n); b.onclick = () => start(l); $('lays').append(b);
+    const b = document.createElement('button'), cv = mk(1, 1);
+    render(cv, l, SAMPLES, '#ffffff', 1000 / l.h > .38 ? .375 : 1000 / l.h); b.setAttribute('aria-label', l.name + ' 프레임'); b.append(cv); b.onclick = () => start(l); $('lays').append(b);
   }
   show('pick');
 }
