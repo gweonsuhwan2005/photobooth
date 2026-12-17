@@ -2706,7 +2706,25 @@ function camError(e) {
 /* 소리 */
 let ac; const audio = () => { if (cfg.sound) try { ac ||= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch {} };
 function beep(f, d, v = .18) { if (!cfg.sound || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); }
-function click() { if (!cfg.sound || !ac) return; for (const [at, len] of [[0, .035], [.09, .05]]) { const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2 * .6; const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(ac.currentTime + at); } }
+/* 찰칵: 셔터가 열리는 '찰'과 닫히는 '칵'을 금속 울림 + 짧은 마찰음으로 합성 */
+function shutter(sr) {
+  const N = Math.round(sr * .26), d = new Float32Array(N); let s = 20261218;
+  const rnd = () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 2147483648 - 1;
+  /* 잡음을 밝은 소리만 남기고 짧게 */
+  const burst = (at, len, amp, lo, hi) => { let a = 0, b = 0; const kl = 1 - Math.exp(-6.283 * hi / sr), kh = 1 - Math.exp(-6.283 * lo / sr); for (let i = 0, o = at * sr | 0; i < len * 6 * sr && o + i < N; i++) { a += kl * (rnd() - a); b += kh * (a - b); d[o + i] += (a - b) * amp * Math.min(1, i / (sr * .0004)) * Math.exp(-i / (len * sr)); } };
+  const ring = (at, f, len, amp) => { for (let i = 0, o = at * sr | 0; i < len * 7 * sr && o + i < N; i++) d[o + i] += Math.sin(6.283 * f * i / sr) * amp * Math.min(1, i / (sr * .0003)) * Math.exp(-i / (len * sr)); };
+  burst(0, .006, 1.5, 1500, 9000); burst(.004, .022, .55, 2500, 8000);
+  ring(0, 210, .014, .35); ring(0, 1240, .007, .22); ring(0, 2730, .006, .2); ring(.001, 4410, .005, .14);
+  burst(.03, .02, .22, 3000, 7000);
+  burst(.088, .0045, 2.2, 1200, 11000); burst(.09, .014, .7, 1800, 7500);
+  ring(.088, 165, .018, .5); ring(.088, 980, .009, .3); ring(.088, 1870, .008, .3); ring(.089, 3460, .006, .22); ring(.089, 5900, .004, .14);
+  burst(.112, .006, .45, 2000, 8000); ring(.112, 1510, .006, .1);
+  burst(.095, .035, .06, 800, 4000);
+  let p = 0; for (const v of d) p = Math.max(p, Math.abs(v)); for (let i = 0; i < N; i++) d[i] = Math.tanh(d[i] / p * 1.6) * .95 * Math.min(1, (N - i) / (sr * .02));
+  return d;
+}
+let snap;
+function click() { if (!cfg.sound || !ac) return; if (!snap) { const d = shutter(ac.sampleRate); snap = ac.createBuffer(1, d.length, ac.sampleRate); snap.getChannelData(0).set(d); } const n = ac.createBufferSource(); n.buffer = snap; n.connect(ac.destination); n.start(); }
 
 /* 화면 꺼짐 방지 */
 let lock; const awake = async () => { try { if (!lock || lock.released) lock = await navigator.wakeLock.request('screen'); } catch {} };
